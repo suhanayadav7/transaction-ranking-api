@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Transaction Ranking System</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <h1>Transaction Ranking System</h1>
+      <p class="subtitle">Submit transactions, view summaries, and see live rankings.</p>
+    </div>
+  </header>
+
+  <main>
+    <!-- ─── POST /transaction ─── -->
+    <section class="card" id="section-transaction">
+      <h2><span class="badge">POST</span> /transaction</h2>
+      <p class="desc">Submit a credit or debit transaction for a user.</p>
+
+      <form id="tx-form">
+        <div class="form-row">
+          <label for="tx-user">User ID</label>
+          <input id="tx-user" type="text" placeholder="e.g. alice_01" required />
+        </div>
+        <div class="form-row">
+          <label for="tx-amount">Amount</label>
+          <input id="tx-amount" type="number" step="0.01" min="0.01" max="1000000" placeholder="e.g. 250.00" required />
+        </div>
+        <div class="form-row">
+          <label for="tx-type">Type</label>
+          <select id="tx-type">
+            <option value="credit">credit</option>
+            <option value="debit">debit</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label for="tx-desc">Description <span class="optional">(optional)</span></label>
+          <input id="tx-desc" type="text" placeholder="e.g. Monthly salary" maxlength="255" />
+        </div>
+        <div class="form-row">
+          <label for="tx-idem">Idempotency Key <span class="optional">(optional — auto-generated if blank)</span></label>
+          <input id="tx-idem" type="text" placeholder="Leave blank to auto-generate" maxlength="128" />
+        </div>
+        <button type="submit" class="btn btn-primary">Submit Transaction</button>
+      </form>
+
+      <div id="tx-result" class="result hidden"></div>
+    </section>
+
+    <!-- ─── GET /summary/:userId ─── -->
+    <section class="card" id="section-summary">
+      <h2><span class="badge get">GET</span> /summary/:userId</h2>
+      <p class="desc">Fetch aggregated stats and current rank for a user.</p>
+
+      <form id="summary-form">
+        <div class="form-row">
+          <label for="s-user">User ID</label>
+          <input id="s-user" type="text" placeholder="e.g. alice_01" required />
+        </div>
+        <button type="submit" class="btn btn-secondary">Get Summary</button>
+      </form>
+
+      <div id="summary-result" class="result hidden"></div>
+    </section>
+
+    <!-- ─── GET /ranking ─── -->
+    <section class="card" id="section-ranking">
+      <h2><span class="badge get">GET</span> /ranking</h2>
+      <p class="desc">Live leaderboard ranked by multi-factor scoring.</p>
+
+      <div class="scoring-info">
+        <strong>Scoring Factors:</strong>
+        <ul>
+          <li><strong>40%</strong> — Total credits (normalized)</li>
+          <li><strong>30%</strong> — Transaction count (capped at 500 to prevent spam)</li>
+          <li><strong>20%</strong> — Recency (exponential decay, 30-day half-life)</li>
+          <li><strong>10%</strong> — Consistency (activity spread over ≥30 days)</li>
+        </ul>
+      </div>
+
+      <button id="ranking-btn" class="btn btn-secondary">Refresh Rankings</button>
+
+      <div id="ranking-result" class="result hidden"></div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
